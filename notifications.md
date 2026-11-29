@@ -1937,7 +1937,7 @@ When a notification is sent, the `Illuminate\Notifications\Events\NotificationSe
 ```php
 use Illuminate\Notifications\Events\NotificationSent;
 
-class LogNotification
+class LogSentNotification
 {
     /**
      * Handle the event.
@@ -1961,6 +1961,41 @@ public function handle(NotificationSent $event): void
     // $event->notifiable
     // $event->notification
     // $event->response
+}
+```
+
+<a name="notification-failed-event"></a>
+#### Notification Failed Event
+
+When a notification is failed, the `Illuminate\Notifications\Events\NotificationFailed` [event](/docs/{{version}}/events) is dispatched by the notification system. This contains the "notifiable" entity and the notification instance itself. You may create [event listeners](/docs/{{version}}/events) for this event within your application:
+
+```php
+use Illuminate\Notifications\Events\NotificationFailed;
+
+class LogFailedNotification
+{
+    /**
+     * Handle the event.
+     */
+    public function handle(NotificationFailed $event): void
+    {
+        // ...
+    }
+}
+```
+
+Within an event listener, you may access the `notifiable`, `notification`, `channel`, and `data` properties on the event to learn more about the notification recipient or the notification itself. The `data` property contains the exception instance:
+
+```php
+/**
+ * Handle the event.
+ */
+public function handle(NotificationFailed $event): void
+{
+    // $event->channel
+    // $event->notifiable
+    // $event->notification
+    // $event->data['exception']
 }
 ```
 
