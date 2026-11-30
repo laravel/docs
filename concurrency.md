@@ -14,7 +14,7 @@ Sometimes you may need to execute several slow tasks which do not depend on one 
 <a name="how-it-works"></a>
 #### How it Works
 
-Laravel achieves concurrency by serializing the given closures and dispatching them to a hidden Artisan CLI command, which unserializes the closures and invokes it within its own PHP process. After the closure has been invoked, the resulting value is serialized back to the parent process.
+Laravel achieves concurrency by serializing the given closures and dispatching them to a hidden Artisan CLI command, which unserializes each closure and invokes it within its own PHP process. After the closure has been invoked, the resulting value is serialized back to the parent process.
 
 The `Concurrency` facade supports three drivers: `process` (the default), `fork`, and `sync`.
 
