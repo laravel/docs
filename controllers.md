@@ -221,6 +221,8 @@ class UserController
     }
 }
 ```
+> [!NOTE]
+> Using a static closure as a middleware attribute argument requires PHP 8.5 or later. For applications running PHP 8.3 or PHP 8.4, define middleware using the controller's static `middleware()` method instead.
 
 To exclude middleware from a controller or individual controller methods, use the `WithoutMiddleware` attribute. You may use the `only` and `except` arguments to limit a class-level attribute to particular controller methods:
 
