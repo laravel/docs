@@ -82,6 +82,7 @@
     - [Converse](/docs/{{version}}/converse)
     - [MCP](/docs/{{version}}/mcp)
     - [Boost](/docs/{{version}}/boost)
+    - [Agent Kit](/docs/{{version}}/agent-kit)
 - ## Testing
     - [Getting Started](/docs/{{version}}/testing)
     - [HTTP Tests](/docs/{{version}}/http-tests)
