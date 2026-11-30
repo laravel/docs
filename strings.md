@@ -108,6 +108,7 @@ Laravel includes a variety of functions for manipulating string values. Many of 
 [Str::take](#method-take)
 [Str::title](#method-title-case)
 [Str::toBase64](#method-str-to-base64)
+[Str::trans](#method-str-trans)
 [Str::transliterate](#method-str-transliterate)
 [Str::trim](#method-str-trim)
 [Str::ltrim](#method-str-ltrim)
@@ -1717,6 +1718,19 @@ use Illuminate\Support\Str;
 $base64 = Str::toBase64('Laravel');
 
 // TGFyYXZlbA==
+```
+
+<a name="method-str-trans"></a>
+#### `Str::trans()` {.collection-method}
+
+The `Str::trans` method translates the given translation key and returns a `Stringable` instance:
+
+```php
+use Illuminate\Support\Str;
+
+$string = Str::trans('Hello :name', ['name' => 'Taylor'], 'en');
+
+// 'Hello Taylor'
 ```
 
 <a name="method-str-transliterate"></a>
