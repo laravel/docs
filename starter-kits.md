@@ -34,13 +34,17 @@ While you are welcome to use these starter kits, they are not required. You are 
 <a name="creating-an-application"></a>
 ## Creating an Application Using a Starter Kit
 
-To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI tool](/docs/{{version}}/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel installer CLI tool via Composer:
+To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI](/docs/{{version}}/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel CLI directly:
 
-```shell
-composer global require laravel/installer
+```shell tab=macOS / Linux
+curl -fsSL https://laravel.com/install.sh | sh
 ```
 
-Then, create a new Laravel application using the Laravel installer CLI. The Laravel installer will prompt you to select your preferred starter kit:
+```powershell tab=Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+Then, create a new Laravel application using the Laravel CLI. The CLI will prompt you to select your language and preferred starter kit:
 
 ```shell
 laravel new my-app
