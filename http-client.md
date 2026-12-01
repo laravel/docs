@@ -756,6 +756,8 @@ Http::fake([
 ]);
 ```
 
+Calling `fake` again does not replace the stubs you have already registered. New stubs are added after the existing ones, and the first stub that matches a request's URL provides its response. So if a test fakes a URL and later calls `fake` with the same URL pattern, the earlier stub keeps responding. Every matching stub is still invoked on each request, so a [response sequence](#faking-response-sequences) registered for the same URL is consumed even when an earlier stub provides the response.
+
 <a name="faking-connection-exceptions"></a>
 #### Faking Exceptions
 
