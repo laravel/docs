@@ -5,11 +5,13 @@
 - [Server Side Installation](#server-side-installation)
     - [Reverb](#reverb)
     - [Pusher Channels](#pusher-channels)
+    - [Sockudo](#sockudo)
     - [Ably](#ably)
     - [Mercure](#mercure)
 - [Client Side Installation](#client-side-installation)
     - [Reverb](#client-reverb)
     - [Pusher Channels](#client-pusher-channels)
+    - [Sockudo](#client-sockudo)
     - [Ably](#client-ably)
     - [Mercure](#client-mercure)
 - [Concept Overview](#concept-overview)
@@ -58,7 +60,7 @@ The core concepts behind broadcasting are simple: clients connect to named chann
 <a name="supported-drivers"></a>
 #### Supported Drivers
 
-By default, Laravel includes four server-side broadcasting drivers for you to choose from: [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com), and [Mercure](https://mercure.rocks).
+By default, Laravel includes five server-side broadcasting drivers for you to choose from: [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Sockudo](https://sockudo.io), [Ably](https://ably.com), and [Mercure](https://mercure.rocks).
 
 > [!NOTE]
 > Before diving into event broadcasting, make sure you have read Laravel's documentation on [events and listeners](/docs/{{version}}/events).
@@ -74,7 +76,7 @@ php artisan install:broadcasting
 
 The `install:broadcasting` command will prompt you for which event broadcasting service you would like to use. In addition, it will create the `config/broadcasting.php` configuration file and the `routes/channels.php` file where you may register your application's broadcast authorization routes and callbacks.
 
-Laravel supports several broadcast drivers out of the box: [Laravel Reverb](/docs/{{version}}/reverb), [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com), [Mercure](https://mercure.rocks), and a `log` driver for local development and debugging. Additionally, a `null` driver is included which allows you to disable broadcasting during testing. A configuration example is included for each of these drivers in the `config/broadcasting.php` configuration file.
+Laravel supports several broadcast drivers out of the box: [Laravel Reverb](/docs/{{version}}/reverb), [Pusher Channels](https://pusher.com/channels), [Sockudo](https://sockudo.io), [Ably](https://ably.com), [Mercure](https://mercure.rocks), and a `log` driver for local development and debugging. Additionally, a `null` driver is included which allows you to disable broadcasting during testing. A configuration example is included for each of these drivers in the `config/broadcasting.php` configuration file.
 
 All of your application's event broadcasting configuration is stored in the `config/broadcasting.php` configuration file. Don't worry if this file does not exist in your application; it will be created when you run the `install:broadcasting` Artisan command.
 
@@ -176,6 +178,46 @@ You may generate a suitable key using the `openssl` command:
 ```shell
 openssl rand -base64 32
 ```
+
+<a name="sockudo"></a>
+### Sockudo
+
+[Sockudo](https://sockudo.io) is an open-source realtime server that serves the Pusher protocol, so the `sockudo` driver publishes through the Pusher Channels PHP SDK. To quickly enable support for Laravel's broadcasting features while using Sockudo, invoke the `install:broadcasting` Artisan command with the `--sockudo` option. This Artisan command will prompt you for your Sockudo credentials and server address, install the Pusher PHP SDK and the Sockudo JavaScript client, and update your application's `.env` file with the appropriate variables:
+
+```shell
+php artisan install:broadcasting --sockudo
+```
+
+<a name="sockudo-manual-installation"></a>
+#### Manual Installation
+
+To install Sockudo support manually, you should install the Pusher Channels PHP SDK using the Composer package manager:
+
+```shell
+composer require pusher/pusher-php-server
+```
+
+Next, configure your Sockudo application's credentials and server address in your application's `.env` file. An example `sockudo` connection that reads these variables is already included in the `config/broadcasting.php` configuration file:
+
+```ini
+SOCKUDO_APP_ID="your-sockudo-app-id"
+SOCKUDO_APP_KEY="your-sockudo-key"
+SOCKUDO_APP_SECRET="your-sockudo-secret"
+SOCKUDO_HOST="127.0.0.1"
+SOCKUDO_PORT=6001
+SOCKUDO_SCHEME="http"
+```
+
+Then, set the `BROADCAST_CONNECTION` environment variable to `sockudo` in your application's `.env` file:
+
+```ini
+BROADCAST_CONNECTION=sockudo
+```
+
+Finally, you are ready to install and configure [Laravel Echo](#client-sockudo), which will receive the broadcast events on the client-side.
+
+> [!NOTE]
+> The official `sockudo/laravel` package registers its own `sockudo` driver, which also sends Sockudo-specific publish metadata such as tags and idempotency keys. Consult the [Sockudo documentation](https://sockudo.io/docs/server-sdks/laravel) to learn more.
 
 <a name="ably"></a>
 ### Ably
@@ -491,6 +533,87 @@ window.Echo = new Echo({
 });
 ```
 
+<a name="client-sockudo"></a>
+### Sockudo
+
+Laravel Echo's `sockudo` broadcaster uses the `@sockudo/client` JavaScript client. If you installed Sockudo using the `install:broadcasting --sockudo` Artisan command, both packages are already installed. To install them manually:
+
+```shell
+npm install --save-dev laravel-echo @sockudo/client
+```
+
+Next, create an Echo instance with the `sockudo` broadcaster:
+
+```js tab=JavaScript
+import Echo from 'laravel-echo';
+import Sockudo from '@sockudo/client';
+
+window.Echo = new Echo({
+    broadcaster: 'sockudo',
+    Sockudo,
+    key: import.meta.env.VITE_SOCKUDO_APP_KEY,
+    wsHost: import.meta.env.VITE_SOCKUDO_HOST,
+    wsPort: import.meta.env.VITE_SOCKUDO_PORT ?? 80,
+    wssPort: import.meta.env.VITE_SOCKUDO_PORT ?? 443,
+    forceTLS: (import.meta.env.VITE_SOCKUDO_SCHEME ?? 'https') === 'https',
+    enabledTransports: ['ws', 'wss'],
+});
+```
+
+```js tab=React
+import Sockudo from "@sockudo/client";
+import { configureEcho } from "@laravel/echo-react";
+
+configureEcho({
+    broadcaster: "sockudo",
+    Sockudo,
+});
+```
+
+```js tab=Vue
+import Sockudo from "@sockudo/client";
+import { configureEcho } from "@laravel/echo-vue";
+
+configureEcho({
+    broadcaster: "sockudo",
+    Sockudo,
+});
+```
+
+```js tab=Svelte
+import Sockudo from "@sockudo/client";
+import { configureEcho } from "@laravel/echo-svelte";
+
+configureEcho({
+    broadcaster: "sockudo",
+    Sockudo,
+});
+```
+
+Define the client-side variables in your `.env` file:
+
+```ini
+VITE_SOCKUDO_APP_KEY="${SOCKUDO_APP_KEY}"
+VITE_SOCKUDO_HOST="${SOCKUDO_HOST}"
+VITE_SOCKUDO_PORT="${SOCKUDO_PORT}"
+VITE_SOCKUDO_SCHEME="${SOCKUDO_SCHEME}"
+```
+
+The `sockudo` broadcaster connects with Sockudo's native protocol by default, which lets the client resume missed messages after a reconnect when `connectionRecovery` is enabled. Every option you pass to Echo, other than Echo's own options, is passed to the Sockudo client. You may also pass per-channel subscription options, such as a number of recent messages to replay on subscribe, using the `subscriptionOptions` option:
+
+```js
+window.Echo = new Echo({
+    broadcaster: 'sockudo',
+    Sockudo,
+    // ...
+    connectionRecovery: true,
+    subscriptionOptions: (channel) =>
+        channel.startsWith('private-orders.') ? { rewind: 50 } : undefined,
+});
+```
+
+To use Pusher-compatible frames instead, set the `protocolVersion` option to `1`.
+
 <a name="client-ably"></a>
 ### Ably
 
@@ -633,7 +756,7 @@ VITE_MERCURE_HUB_URL="${MERCURE_PUBLIC_URL}"
 <a name="concept-overview"></a>
 ## Concept Overview
 
-Laravel's event broadcasting allows you to broadcast your server-side Laravel events to your client-side JavaScript application using a driver-based approach. Currently, Laravel ships with [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com), and [Mercure](https://mercure.rocks) drivers. The events may be easily consumed on the client-side using the [Laravel Echo](#client-side-installation) JavaScript package.
+Laravel's event broadcasting allows you to broadcast your server-side Laravel events to your client-side JavaScript application using a driver-based approach. Currently, Laravel ships with [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Sockudo](https://sockudo.io), [Ably](https://ably.com), and [Mercure](https://mercure.rocks) drivers. The events may be easily consumed on the client-side using the [Laravel Echo](#client-side-installation) JavaScript package.
 
 Events are broadcast over "channels", which may be specified as public or private. Any visitor to your application may subscribe to a public channel without any authentication or authorization; however, in order to subscribe to a private channel, a user must be authenticated and authorized to listen on that channel.
 
