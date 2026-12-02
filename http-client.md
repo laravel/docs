@@ -3,6 +3,7 @@
 - [Introduction](#introduction)
 - [Making Requests](#making-requests)
     - [Request Data](#request-data)
+    - [Downloading Files](#downloading-files)
     - [Headers](#headers)
     - [Authentication](#authentication)
     - [Timeout](#timeout)
@@ -180,6 +181,27 @@ $photo = fopen('photo.jpg', 'r');
 $response = Http::attach(
     'attachment', $photo, 'photo.jpg'
 )->post('http://example.com/attachments');
+```
+
+<a name="downloading-files"></a>
+### Downloading Files
+
+By default, Guzzle stores the response body in a PHP temporary stream. When downloading large files, you may use the `sink` method to write the response directly to a file or PHP stream resource instead of loading the entire body into a PHP string, which can reduce memory usage and avoid an extra copy:
+
+```php
+$response = Http::sink('/path/to/file.zip')
+    ->get('https://example.com/file.zip');
+```
+
+```php
+$file = fopen('/path/to/file.zip', 'w');
+
+try {
+    $response = Http::sink($file)
+        ->get('https://example.com/file.zip');
+} finally {
+    fclose($file);
+}
 ```
 
 <a name="headers"></a>
