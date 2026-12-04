@@ -17,7 +17,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-[Agent Kit](https://github.com/laravel/agent-kit) is a Laravel starter kit for building AI agents that work alongside your team in Slack, Telegram, and GitHub. It brings together the [Laravel AI SDK](/docs/{{version}}/ai-sdk) for writing your agents and tools, [Laravel Converse](/docs/{{version}}/converse) for connecting them to chat platforms, and [Laravel MCP](/docs/{{version}}/mcp) for calling tools on external MCP servers. Conversation memory, webhook routing, and queue processing are already configured, so you can focus on what your agent does.
+[Agent Kit](https://github.com/laravel/agent-kit) is a Laravel starter kit for building AI agents that work alongside your team in Slack, Telegram, GitHub, and Microsoft Teams. It brings together the [Laravel AI SDK](/docs/{{version}}/ai-sdk) for writing your agents and tools, [Laravel Converse](/docs/{{version}}/converse) for connecting them to chat platforms, and [Laravel MCP](/docs/{{version}}/mcp) for calling tools on external MCP servers. Conversation memory, webhook routing, and queue processing are already configured, so you can focus on what your agent does.
 
 Agent Kit doesn't include a web frontend or user authentication. If you want users to chat with your agent on your application's own pages, start from one of Laravel's full-stack [starter kits](/docs/{{version}}/starter-kits) and follow the Converse [web chat guide](/docs/{{version}}/converse#web-chat) instead.
 
@@ -374,14 +374,14 @@ Now that your weather agent is answering questions in Slack, you're ready to exp
 
 To send interactive cards, handle slash commands, or react to messages in chat, check out the [Converse documentation](/docs/{{version}}/converse). Its [AI agents](/docs/{{version}}/converse#ai-agents) section explains [built-in agent tools](/docs/{{version}}/converse#agent-tools), [tool approvals](/docs/{{version}}/converse#tool-approvals), and [scheduled turns](/docs/{{version}}/converse#scheduled-turns).
 
-You may also connect your bot to [Telegram](/docs/{{version}}/converse#telegram) or [GitHub](/docs/{{version}}/converse#github). Add the connections in `routes/bot.php`:
+You may also connect your bot to [Telegram](/docs/{{version}}/converse#telegram), [GitHub](/docs/{{version}}/converse#github), or [Microsoft Teams](/docs/{{version}}/converse#microsoft-teams). Add the connections in `routes/bot.php`:
 
 ```php
 use App\Ai\Agents\Assistant;
 use Laravel\Converse\Facades\Converse;
 
 Converse::agent('weather', Assistant::class)
-    ->connection('slack', 'telegram', 'github');
+    ->connection('slack', 'telegram', 'github', 'teams');
 ```
 
 Then run `converse:setup` for each new connection, such as `php artisan converse:setup telegram`.
