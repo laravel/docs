@@ -161,6 +161,9 @@ To run all of your outstanding migrations, execute the `migrate` Artisan command
 php artisan migrate
 ```
 
+> [!NOTE]
+> If your PostgreSQL connection uses a custom `search_path`, provision the intended schema before running migrations. Laravel does not automatically create schemas from `search_path`. If the intended schema is unavailable, PostgreSQL can create unqualified tables in a later usable schema on the search path or fail if none is available.
+
 If you would like to see which migrations have already run and which are still pending, you may use the `migrate:status` Artisan command:
 
 ```shell
