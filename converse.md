@@ -11,6 +11,7 @@
     - [Slack](#slack)
     - [Telegram](#telegram)
     - [GitHub](#github)
+    - [Microsoft Teams](#microsoft-teams)
 - [Defining Bots](#defining-bots)
     - [Chatting From the Terminal](#chatting-from-the-terminal)
     - [Debouncing Messages](#debouncing-messages)
@@ -63,7 +64,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-[Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats.
+[Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, Microsoft Teams, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats.
 
 For example, you might build a support bot that answers questions in your team's Slack channels, replies to new GitHub issues, and chats with customers on your application's help page. Converse also integrates with the [Laravel AI SDK](/docs/{{version}}/ai-sdk), so an AI agent can answer your bot's messages while Converse manages conversation memory, typing indicators, [tools](#agent-tools), and [tool approvals](#tool-approvals).
 
@@ -122,6 +123,13 @@ Converse keeps its settings in `config/converse.php`. Its `connections` array pa
         'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
     ],
 
+    'teams' => [
+        'driver' => 'teams',
+        'client_id' => env('TEAMS_CLIENT_ID'),
+        'client_secret' => env('TEAMS_CLIENT_SECRET'),
+        'tenant_id' => env('TEAMS_TENANT_ID'),
+    ],
+
     'web' => [
         'driver' => 'web',
         // ...
@@ -165,7 +173,7 @@ This timeout also applies to web chat turns, as covered in [running web turns](#
 <a name="rate-limits"></a>
 ### Rate Limits
 
-When Slack, Telegram, or GitHub rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`:
+When Slack, Telegram, GitHub, or Microsoft Teams rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`:
 
 ```php
 'turns' => [
@@ -205,7 +213,7 @@ Converse saves [files users send](#attachments) to your application's default fi
 <a name="platforms"></a>
 ## Platforms
 
-Converse ships with drivers for Slack, Telegram, and GitHub. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/).
+Converse ships with drivers for Slack, Telegram, GitHub, and Microsoft Teams. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/).
 
 Run the `converse:setup` Artisan command to connect a platform and write its credentials to your local `.env` file. If the webhook URL points at a deployed environment, copy those variables into your production environment as well. You may re-run `converse:setup` whenever your URL changes, and pass `--bot` when several bots share a connection.
 
@@ -418,6 +426,44 @@ Because GitHub doesn't support interactive buttons, [tool approval](#tool-approv
 On GitHub, an event's [user](#bot-events) `id` method returns the author's GitHub login, such as `taylorotwell`.
 
 Your bot may add and remove the eight reactions GitHub supports, which map to these `Emoji` enum cases: `ThumbsUp`, `ThumbsDown`, `Laugh`, `Thinking`, `Heart`, `Party`, `Rocket`, and `Eyes`. GitHub doesn't deliver reaction events to your bot, and while your bot may edit an issue or pull request body, it can't delete it. To check which other features GitHub supports, check out the [capabilities](#capabilities) table.
+
+<a name="microsoft-teams"></a>
+### Microsoft Teams
+
+On Microsoft Teams, a personal chat with your bot is a direct message, and a group chat is a channel with a single thread. In a Teams channel, each post and its replies form a thread, so your bot answers in the reply chain where it was mentioned.
+
+The fastest way to connect a Teams bot is `converse:setup`. Make sure you've [registered your bot on the `teams` connection](#webhooks) first, then run:
+
+```shell
+php artisan converse:setup teams
+```
+
+You'll need a Microsoft 365 account that may upload custom Teams apps. The command can't set the bot's messaging endpoint for you, so it shows your webhook URL and walks you through creating the bot in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots). Once you paste the bot ID, client secret, and tenant ID, the command checks them with Microsoft Entra and writes `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, and `TEAMS_TENANT_ID` to `.env`.
+
+<a name="configuring-microsoft-teams-manually"></a>
+#### Configuring Microsoft Teams Manually
+
+If you'd rather configure the bot yourself, open **Tools > Bot management** in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots) and create a new bot. Under **Configure**, choose **HTTPS endpoint** and enter your bot's [webhook URL](#webhooks), such as `https://example.com/converse/support/teams`. Under **Client secrets**, add a secret and copy its value. Then add the bot ID, the secret, and your Microsoft Entra tenant ID to `.env`:
+
+```ini
+TEAMS_CLIENT_ID=00000000-0000-0000-0000-000000000000
+TEAMS_CLIENT_SECRET=your-client-secret
+TEAMS_TENANT_ID=00000000-0000-0000-0000-000000000000
+```
+
+To message the bot, add it to a Teams app under **Apps > App features > Bot** in the Developer Portal and choose **Preview in Teams**.
+
+> [!WARNING]
+> When `TEAMS_TENANT_ID` is empty, the bot is multi-tenant and accepts messages from any Microsoft 365 organization that installs it. Set the tenant ID to limit the bot to your own organization.
+
+<a name="microsoft-teams-platform-differences"></a>
+#### Microsoft Teams Platform Differences
+
+By default, Teams sends your bot only the channel and group chat messages that mention it. Converse removes the bot's own mention from the message text, and turns mentions of other people into `@Name`.
+
+On Teams, an event's [user](#bot-events) `id` method returns the person's Microsoft Entra object ID, or their Teams user ID when Teams doesn't send one. Converse posts plain strings as plain text. To format a message or mention a user, send a [`Markdown` instance](#sending-messages).
+
+Converse renders [cards](#cards) as Adaptive Cards, so buttons, menus, and [tool approvals](#tool-approvals) work as they do on Slack. Teams bots can't add reactions or send ephemeral messages, and Converse doesn't download files users send on Teams. To check which other features Teams supports, check out the [capabilities](#capabilities) table.
 
 <a name="github-installation-tokens"></a>
 #### GitHub Installation Tokens
@@ -1315,7 +1361,7 @@ Alongside `Emoji` enum cases, reaction methods accept an emoji character or shor
 <a name="typing-indicators"></a>
 ### Typing Indicators
 
-Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram ignores the text, and on platforms without typing indicators such as GitHub, both methods do nothing:
+Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram and Teams ignore the text, and on platforms without typing indicators such as GitHub, both methods do nothing:
 
 ```php
 $thread->updateStatus('Searching the docs...');
@@ -1341,7 +1387,7 @@ Pass a default value as the second argument to `meta` when the key might not exi
 <a name="message-history"></a>
 ### Message History
 
-Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram, Converse returns the messages stored in your database for that thread instead:
+Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram and Teams, Converse returns the messages stored in your database for that thread instead:
 
 ```php
 foreach ($thread->messages(limit: 20) as $message) {
@@ -1397,27 +1443,27 @@ This table shows which platforms support the most common `Capability` enum cases
 
 <div class="overflow-auto">
 
-| Capability | Slack | Telegram | GitHub |
-| --- | --- | --- | --- |
-| `EditMessage` | Yes | Yes | Yes |
-| `DeleteMessage` | Yes | Yes | Yes |
-| `AddReaction` | Yes | Yes | Yes |
-| `RemoveReaction` | Yes | Yes | Yes |
-| `UpdateStatus` | Yes | Yes | No |
-| `SendAttachment` | Yes | Yes | No |
-| `DownloadAttachment` | Yes | Yes | No |
-| `SendEphemeralMessage` | Yes | No | No |
-| `OpenDirectMessage` | Yes | Yes | No |
-| `ListMessages` | Yes | No | Yes |
-| `GetUser` | Yes | No | Yes |
-| `GetChannel` | Yes | Yes | Yes |
+| Capability | Slack | Telegram | GitHub | Teams |
+| --- | --- | --- | --- | --- |
+| `EditMessage` | Yes | Yes | Yes | Yes |
+| `DeleteMessage` | Yes | Yes | Yes | Yes |
+| `AddReaction` | Yes | Yes | Yes | No |
+| `RemoveReaction` | Yes | Yes | Yes | No |
+| `UpdateStatus` | Yes | Yes | No | Yes |
+| `SendAttachment` | Yes | Yes | No | No |
+| `DownloadAttachment` | Yes | Yes | No | No |
+| `SendEphemeralMessage` | Yes | No | No | No |
+| `OpenDirectMessage` | Yes | Yes | No | No |
+| `ListMessages` | Yes | No | Yes | No |
+| `GetUser` | Yes | No | Yes | No |
+| `GetChannel` | Yes | Yes | Yes | No |
 
 </div>
 
 <a name="cards"></a>
 ## Cards
 
-Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, and GitHub receives GitHub Flavored Markdown. On the `web` connection, cards render only their fallback text without buttons or menus:
+Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, GitHub receives GitHub Flavored Markdown, and Microsoft Teams receives Adaptive Cards. On the `web` connection, cards render only their fallback text without buttons or menus:
 
 ```php
 use Laravel\Converse\Cards\Actions;
@@ -1563,7 +1609,7 @@ Actions::make(
 );
 ```
 
-Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, and GitHub renders the options as text.
+Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, Teams renders `Select` as a dropdown and `RadioSelect` as radio buttons with a submit button, and GitHub renders the options as text.
 
 <a name="link-buttons"></a>
 ### Link Buttons
@@ -1596,6 +1642,16 @@ For GitHub, put the comment's Markdown in the raw payload's `body` key:
 
 ```php
 ->withRaw('github', ['body' => "> [!TIP]\n> **Version 2.0** has shipped."]);
+```
+
+For Microsoft Teams, pass the Adaptive Card itself as the raw payload:
+
+```php
+->withRaw('teams', [
+    'type' => 'AdaptiveCard',
+    'version' => '1.5',
+    'body' => [['type' => 'TextBlock', 'text' => '**Version 2.0** has shipped.', 'wrap' => true]],
+]);
 ```
 
 <a name="attachments"></a>

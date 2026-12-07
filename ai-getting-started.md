@@ -12,7 +12,7 @@ Laravel offers first-party packages for building AI into your applications, whet
 <div class="content-list" markdown="1">
 
 - [Laravel AI SDK](/docs/{{version}}/ai-sdk) provides a unified API for AI providers such as OpenAI, Anthropic, and Gemini. Use it to build agents and their tools, generate images, transcribe audio, create embeddings, and more.
-- [Laravel Converse](/docs/{{version}}/converse) connects your agents to Slack, Telegram, GitHub, and web chat on your application's own pages.
+- [Laravel Converse](/docs/{{version}}/converse) connects your agents to Slack, Telegram, GitHub, Microsoft Teams, and web chat on your application's own pages.
 - [Laravel MCP](/docs/{{version}}/mcp) lets AI clients such as ChatGPT and Claude interact with your application, and lets your agents call tools on external MCP servers.
 - [Laravel Boost](/docs/{{version}}/boost) gives coding agents such as Claude Code and Cursor Laravel guidelines, documentation, and tools so they write accurate Laravel code.
 
@@ -25,7 +25,7 @@ Where you start depends on whether you're adding AI to an existing application o
 
 Start with the [AI SDK](/docs/{{version}}/ai-sdk) when you want to add AI to an existing Laravel application. It gives you everything you need to call models from your PHP code, whether you're summarizing documents, classifying support tickets, or answering questions against your own data.
 
-When you want users to chat with your agents in Slack, Telegram, GitHub, or a chat widget on your own pages, add [Laravel Converse](/docs/{{version}}/converse). Converse is optional, so you may install it whenever you need chat integrations.
+When you want users to chat with your agents in Slack, Telegram, GitHub, Microsoft Teams, or a chat widget on your own pages, add [Laravel Converse](/docs/{{version}}/converse). Converse is optional, so you may install it whenever you need chat integrations.
 
 To let AI clients such as ChatGPT and Claude read your application's data or take actions for your users, add [Laravel MCP](/docs/{{version}}/mcp). It lets you expose parts of your application as tools, resources, and prompts that MCP clients can call. It also works in the other direction: your agents can [connect to external MCP servers](/docs/{{version}}/mcp#client), such as GitHub or Linear, and use the tools those servers provide.
 
