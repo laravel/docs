@@ -129,7 +129,6 @@ Laravel Boost provides an MCP (Model Context Protocol) server that exposes tools
 
 | Name                 | Notes                                                                                                       |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Application Info     | Read PHP & Laravel versions, database engine, list of ecosystem packages with versions, and Eloquent models |
 | Browser Logs         | Read logs and errors from the browser                                                                       |
 | Database Connections | Inspect available database connections, including the default connection                                    |
 | Database Query       | Execute a query against the database                                                                        |
