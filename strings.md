@@ -1542,6 +1542,14 @@ $slug = Str::slug('Laravel 5 Framework', '-');
 // laravel-5-framework
 ```
 
+By default, the given string is transliterated to ASCII. If you are generating slugs for a language that is not written with ASCII characters, you may pass `null` as the `language` argument to keep the letters of that language intact:
+
+```php
+$slug = Str::slug('مرحبا بالعالم', '-', null);
+
+// مرحبا-بالعالم
+```
+
 <a name="method-snake-case"></a>
 #### `Str::snake()` {.collection-method}
 
