@@ -66,6 +66,8 @@
 
 The [Laravel AI SDK](https://github.com/laravel/ai) provides a unified, expressive API for interacting with AI providers such as OpenAI, Anthropic, Gemini, and more. With the AI SDK, you can build intelligent agents with tools and structured output, generate images, synthesize and transcribe audio, create vector embeddings, and much more — all using a consistent, Laravel-friendly interface.
 
+To connect your agents to Slack, Telegram, GitHub, or web chat, use [Laravel Converse](/docs/{{version}}/converse). To start a new agent with everything already wired together, use [Agent Kit](/docs/{{version}}/agent-kit).
+
 <a name="installation"></a>
 ## Installation
 
@@ -967,7 +969,9 @@ return (new SalesCoach)
 <a name="frontend-integration"></a>
 #### Frontend Integration
 
-Chat interfaces built with libraries such as Vercel's `useChat` or CopilotKit already render messages, tool calls, and approval prompts, so your application only needs to handle the requests they send. Each request contains the conversation history, the newest user message, and any tool approval responses.
+To add a chat interface to your application's pages, use the [Laravel Converse web chat](/docs/{{version}}/converse#web-chat).
+
+If you're building your own interface with a library such as Vercel's `useChat` or CopilotKit, your application only needs to handle the requests it sends. Each request contains the conversation history, the newest user message, and any tool approval responses.
 
 The `Vercel::chat` and `AgentUserInteraction::chat` methods convert such a request into an object that may be passed directly to an agent's `stream` method:
 
