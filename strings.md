@@ -1542,6 +1542,18 @@ $slug = Str::slug('Laravel 5 Framework', '-');
 // laravel-5-framework
 ```
 
+The `slug` method also accepts a `dictionary` of characters to replace before it removes anything that is not a letter, number, or separator. The dictionary defaults to replacing `@` with `at`:
+
+```php
+$slug = Str::slug('Laravel @ Home', '-');
+
+// laravel-at-home
+
+$slug = Str::slug('Laravel & Home', '-', 'en', ['&' => 'and']);
+
+// laravel-and-home
+```
+
 <a name="method-snake-case"></a>
 #### `Str::snake()` {.collection-method}
 
