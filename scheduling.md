@@ -344,6 +344,8 @@ Schedule::command('emails:send')->withoutOverlapping(10);
 
 Behind the scenes, the `withoutOverlapping` method utilizes your application's [cache](/docs/{{version}}/cache) to obtain locks. If necessary, you can clear these cache locks using the `schedule:clear-cache` Artisan command. This is typically only necessary if a task becomes stuck due to an unexpected server problem.
 
+If a task is still running when its lock expires, a new instance may begin before the previous one has finished. When that earlier instance eventually finishes, it will clear the "without overlapping" lock, even if the lock now belongs to a newer instance of the task, allowing the next run to begin while that instance is still working. The expiration you pass to `withoutOverlapping` should therefore be longer than the longest your task can legitimately run.
+
 <a name="running-tasks-on-one-server"></a>
 ### Running Tasks on One Server
 
