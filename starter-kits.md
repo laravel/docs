@@ -7,6 +7,7 @@
     - [Svelte](#svelte)
     - [Vue](#vue)
     - [Livewire](#livewire)
+    - [Agent Kit](#agent-kit)
 - [Starter Kit Customization](#starter-kit-customization)
     - [React](#react-customization)
     - [Svelte](#svelte-customization)
@@ -98,6 +99,15 @@ Our Livewire starter kit provides the perfect starting point for building Larave
 Livewire is a powerful way of building dynamic, reactive, frontend UIs using just PHP. It's a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like React, Svelte, and Vue.
 
 The Livewire starter kit utilizes Livewire, Tailwind, and the [Flux UI](https://fluxui.dev) component library.
+
+<a name="agent-kit"></a>
+### Agent Kit
+
+[Agent Kit](/docs/{{version}}/agent-kit) is a starter kit for building AI agents that work in Slack, Telegram, and GitHub. Unlike the other starter kits, it doesn't include a web frontend or user authentication. You may create an Agent Kit application using Composer:
+
+```shell
+composer create-project laravel/agent-kit my-agent
+```
 
 <a name="starter-kit-customization"></a>
 ## Starter Kit Customization
