@@ -381,23 +381,27 @@ class VipsDriver implements Driver
 }
 ```
 
-> [!NOTE]
-> To better understand how to implement a custom image driver, you may review the framework's built-in `Illuminate\Image\Drivers\InterventionDriver` class.
-
 Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider:
+
+> [!NOTE]
+> If your application uses queue workers, register custom drivers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs.
+
 
 ```php
 use App\Images\VipsDriver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Image;
+use Illuminate\Image\ImageManager;
 
 /**
  * Bootstrap any application services.
  */
 public function boot(): void
 {
-    Image::extend('vips', function (Application $app) {
-        return new VipsDriver;
+    Image::resolved(function (ImageManager $images) {
+        $images->extend('vips', function (Application $app) {
+            return new VipsDriver;
+        });
     });
 }
 ```
