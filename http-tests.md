@@ -1086,7 +1086,9 @@ Laravel's `Illuminate\Testing\TestResponse` class provides a variety of custom a
 [assertContent](#assert-content)
 [assertNoContent](#assert-no-content)
 [assertStreamed](#assert-streamed)
+[assertNotStreamed](#assert-not-streamed)
 [assertStreamedContent](#assert-streamed-content)
+[assertStreamedJsonContent](#assert-streamed-json-content)
 [assertNotFound](#assert-not-found)
 [assertOk](#assert-ok)
 [assertPaymentRequired](#assert-payment-required)
@@ -1096,6 +1098,7 @@ Laravel's `Illuminate\Testing\TestResponse` class provides a variety of custom a
 [assertRedirectBackWithErrors](#assert-redirect-back-with-errors)
 [assertRedirectBackWithoutErrors](#assert-redirect-back-without-errors)
 [assertRedirectContains](#assert-redirect-contains)
+[assertRedirectToAction](#assert-redirect-to-action)
 [assertRedirectToRoute](#assert-redirect-to-route)
 [assertRedirectToSignedRoute](#assert-redirect-to-signed-route)
 [assertRequestTimeout](#assert-request-timeout)
@@ -1652,7 +1655,18 @@ $response->assertNoContent($status = 204);
 
 Assert that the response was a streamed response:
 
-    $response->assertStreamed();
+```php
+$response->assertStreamed();
+```
+
+<a name="assert-not-streamed"></a>
+#### assertNotStreamed
+
+Assert that the response was not a streamed response:
+
+```php
+$response->assertNotStreamed();
+```
 
 <a name="assert-streamed-content"></a>
 #### assertStreamedContent
@@ -1661,6 +1675,15 @@ Assert that the given string matches the streamed response content:
 
 ```php
 $response->assertStreamedContent($value);
+```
+
+<a name="assert-streamed-json-content"></a>
+#### assertStreamedJsonContent
+
+Assert that the given data matches the streamed JSON response content:
+
+```php
+$response->assertStreamedJsonContent($value);
 ```
 
 <a name="assert-not-found"></a>
@@ -1744,6 +1767,15 @@ Assert whether the response is redirecting to a URI that contains the given stri
 
 ```php
 $response->assertRedirectContains($string);
+```
+
+<a name="assert-redirect-to-action"></a>
+#### assertRedirectToAction
+
+Assert that the response is a redirect to the given [controller action](/docs/{{version}}/controllers):
+
+```php
+$response->assertRedirectToAction($name, $parameters = []);
 ```
 
 <a name="assert-redirect-to-route"></a>
