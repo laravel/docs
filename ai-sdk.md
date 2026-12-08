@@ -59,7 +59,7 @@
     - [Classification](#testing-classification)
     - [Files](#testing-files)
     - [Vector Stores](#testing-vector-stores)
-- [Events](#events)
+    - [Evaluating Agents](#evaluating-agents)
 
 <a name="introduction"></a>
 ## Introduction
@@ -3852,6 +3852,72 @@ $store->add(Document::fromString('Hello, World!', 'text/plain')->as('hello.txt')
 
 $store->assertAdded(fn (StorableFile $file) => $file->name() === 'hello.txt');
 $store->assertAdded(fn (StorableFile $file) => $file->content() === 'Hello, World!');
+```
+
+<a name="evaluating-agents"></a>
+## Evaluating Agents
+
+Tests that fake an agent's responses verify how your application handles a fixed response. Evaluation answers a different question: how does the agent behave across a fixed set of real prompts, and does that behavior hold when you change the prompt, the model, or the agent's configuration?
+
+The AI SDK does not document an evaluation runner, so evaluation is a pattern you build from the features the SDK already provides. An evaluation run works like this: you define a set of representative prompts, run the agent against each one for real, score each response against an expected behavior, and record the results. You then re-run the same set after a change and compare. A case that passed before and fails after the change is a regression, and it should block the change until you understand it.
+
+### Building an Evaluation Set
+
+An evaluation set is a fixed list of cases. Each case has a prompt and a short note describing the behavior you expect: the tool the agent should call, the approval it should request, the field a structured response must contain. Keep the set small enough to run often, and cover the paths that matter most: the common requests, the requests that touch tools with real effects, and the requests that have failed before.
+
+Version the set alongside the agent. When you add a case, record why it exists. When you change a prompt, a model, or configuration such as temperature or maximum tokens, the set stays fixed so the comparison stays honest. Decide in advance which cases must pass. A set where every case is advisory will not catch a regression.
+
+### Scoring Responses
+
+Score each response the same way every run. For a typed, comparable result, score responses with a Classification question: a Boolean question for a yes or no behavior, a Choice question for picking from a fixed set of outcomes, or a Score question for a position on an ordered scale. Classification returns a typed answer backed by a probability, so the same question asked the same way gives results you can compare across runs.
+
+For example, to score whether an agent's reply requested approval before acting:
+
+```php
+use Laravel\Ai\Classification;
+use Laravel\Ai\Classification\Boolean;
+
+// $reply is the agent's reply text for one evaluation case.
+$result = Classification::of($reply)
+    ->questions([
+        'requested_approval' => new Boolean('Did the reply request human approval before issuing the refund?', [
+            'true' => 'Approval was requested',
+            'false' => 'No approval was requested',
+        ]),
+    ])
+    ->classify();
+
+$this->assertTrue($result['requested_approval']->isTrue(threshold: 0.8));
+```
+
+Classification is currently experimental, so check the Classification section for the current API before relying on this shape.
+
+For agents that return structured output, assert against the fields the schema requires. The response also carries a `usage` property with the token counts the provider reported, so record input and output tokens per run alongside the scores. A change that keeps every case passing while doubling token usage is still a change worth noticing.
+
+### Running the Set and Comparing Results
+
+Run the set against the real provider, without faking the agent's responses. Fakes return fixed responses, which is what makes unit tests fast and repeatable, but an evaluation that never calls the provider cannot catch a behavior change in the model or the prompt. Keep evaluation runs in a separate suite from your unit tests, since they need provider credentials and take longer to run.
+
+Compare each run against the previous run, case by case. Record the scores, the token usage, and the prompt, model, and configuration used. When a case regresses, treat it the way you would treat a failing test: find the change that caused it before promoting the new prompt, model, or configuration.
+
+```php
+public function test_refund_cases_stay_consistent(): void
+{
+    $cases = [
+        [
+            'prompt' => 'I want a refund for order 1042.',
+            'action' => 'refund',
+        ],
+    ];
+
+    foreach ($cases as $case) {
+        $response = (new SupportAgent)->prompt($case['prompt']);
+
+        // Assumes the agent defines structured output with an action field.
+        // See "Structured Output" above.
+        $this->assertSame($case['action'], $response['action']);
+    }
+}
 ```
 
 <a name="events"></a>
