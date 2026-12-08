@@ -381,10 +381,7 @@ class VipsDriver implements Driver
 }
 ```
 
-Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider:
-
-> [!NOTE]
-> If your application uses queue workers, register custom drivers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs.
+Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register custom drivers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs:
 
 
 ```php
@@ -442,10 +439,7 @@ class Pixelate implements Transformation
 }
 ```
 
-Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider:
-
-> [!NOTE]
-> If your application uses queue workers, register transformation handlers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs.
+Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register transformation handlers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs:
 
 ```php
 use App\Images\Transformations\Pixelate;
