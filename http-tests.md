@@ -1775,7 +1775,7 @@ $response->assertRedirectContains($string);
 Assert that the response is a redirect to the given [controller action](/docs/{{version}}/controllers):
 
 ```php
-$response->assertRedirectToAction($name, $parameters = []);
+$response->assertRedirectToAction($name, parameters: []);
 ```
 
 <a name="assert-redirect-to-route"></a>
