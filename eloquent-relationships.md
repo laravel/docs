@@ -935,6 +935,9 @@ return $this->belongsToMany(Podcast::class)
     ->wherePivotNotNull('expired_at');
 ```
 
+> [!NOTE]
+> When filtering by a pivot value that comes from user input, you should always specify the operator explicitly: `->wherePivot('invite_code', '=', $code)`.
+
 The `wherePivot` adds a where clause constraint to the query, but does not add the specified value when creating new models via the defined relationship. If you need to both query and create relationships with a particular pivot value, you may use the `withPivotValue` method:
 
 ```php
@@ -1671,13 +1674,20 @@ use App\Models\Post;
 $posts = Post::whereRelation('comments', 'is_approved', false)->get();
 ```
 
-Of course, like calls to the query builder's `where` method, you may also specify an operator:
+You may also specify an operator:
 
 ```php
 $posts = Post::whereRelation(
     'comments', 'created_at', '>=', now()->minus(hours: 1)
 )->get();
 ```
+
+> [!WARNING]
+> Unlike the query builder's `where` method, when the operator is omitted, the `whereRelation`, `orWhereRelation`, `whereDoesntHaveRelation`, `orWhereDoesntHaveRelation`, `whereMorphRelation`, `orWhereMorphRelation`, `whereMorphDoesntHaveRelation`, and `orWhereMorphDoesntHaveRelation` methods may interpret a value such as `<>` as the operator. When the value comes from user input, you should always specify the operator explicitly:
+>
+> ```php
+> $posts = Post::whereRelation('comments', 'author_id', '=', $request->input('author'))->get();
+> ```
 
 <a name="querying-relationship-absence"></a>
 ### Querying Relationship Absence
