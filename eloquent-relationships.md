@@ -1728,12 +1728,11 @@ $posts = Post::whereRelation(
 )->get();
 ```
 
-> [!WARNING]
-> Unlike the query builder's `where` method, when the operator is omitted, the `whereRelation`, `orWhereRelation`, `whereMorphRelation`, and `orWhereMorphRelation` methods may interpret a value such as `<>` as the operator. When the value comes from user input, you should always specify the operator explicitly:
->
-> ```php
-> $posts = Post::whereRelation('comments', 'author_id', '=', $request->input('author'))->get();
-> ```
+Unlike the query builder's `where` method, when the operator is omitted, the `whereRelation`, `orWhereRelation`, `whereDoesntHaveRelation`, `orWhereDoesntHaveRelation`, `whereMorphRelation`, `orWhereMorphRelation`, `whereMorphDoesntHaveRelation`, and `orWhereMorphDoesntHaveRelation` methods may interpret a value such as `<>` as the operator. When the value comes from user input, you should always specify the operator explicitly:
+
+```php
+$posts = Post::whereRelation('comments', 'author_id', '=', $request->input('author'))->get();
+```
 
 <a name="querying-relationship-absence"></a>
 ### Querying Relationship Absence
