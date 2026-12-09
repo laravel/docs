@@ -47,6 +47,7 @@
     - [Using Stored Files in Conversations](#using-stored-files-in-conversations)
 - [Vector Stores](#vector-stores)
     - [Adding Files to Stores](#adding-files-to-stores)
+    - [Listing Store Documents](#listing-store-documents)
 - [Usage](#usage)
 - [Failover](#failover)
 - [Testing](#testing)
@@ -3196,6 +3197,42 @@ Removing a file from a vector store does not remove it from the provider's [file
 $store->remove('file_abc123', deleteFile: true);
 ```
 
+<a name="listing-store-documents"></a>
+### Listing Store Documents
+
+**Supported providers:** OpenAI, Azure, Gemini
+
+To list the documents in a store, use the `documents` method. This method returns a [lazy collection](/docs/{{version}}/collections#lazy-collections), so each page of documents is only requested from the provider as you iterate over the collection:
+
+```php
+use Laravel\Ai\Stores;
+
+$store = Stores::get('store_id');
+
+foreach ($store->documents() as $document) {
+    $document->id;
+    $document->fileId;
+    $document->status;
+    $document->metadata;
+}
+```
+
+The `status` property is a `Laravel\Ai\Enums\StoreDocumentStatus` enum value of `Completed`, `Pending`, or `Failed`, or `null` if the provider does not report a status. You may use the `completed` method to determine if the provider has finished processing a document. Any metadata that was attached when the file was added is returned as an array.
+
+A document's ID is not always the same as the ID of the file it was created from, so you should pass the document itself, or its `id`, to the `remove` method. Gemini does not return the ID of the original file, so the `fileId` property will be `null` for Gemini stores.
+
+Since removing documents changes the pages returned by the provider, you should gather the documents you wish to remove using the `collect` method before removing them:
+
+```php
+use Laravel\Ai\Enums\StoreDocumentStatus;
+use Laravel\Ai\Responses\Data\StoreDocument;
+
+$store->documents()
+    ->filter(fn (StoreDocument $document) => $document->status === StoreDocumentStatus::Failed)
+    ->collect()
+    ->each(fn (StoreDocument $document) => $store->remove($document));
+```
+
 <a name="usage"></a>
 ## Usage
 
@@ -3852,6 +3889,21 @@ $store->add(Document::fromString('Hello, World!', 'text/plain')->as('hello.txt')
 
 $store->assertAdded(fn (StorableFile $file) => $file->name() === 'hello.txt');
 $store->assertAdded(fn (StorableFile $file) => $file->content() === 'Hello, World!');
+```
+
+When store operations are faked, files added to a store are returned by the store's `documents` method, and removed files are not. You may also seed a fake store with documents using the `withDocuments` method, which accepts file IDs or `StoreDocument` instances:
+
+```php
+use Laravel\Ai\Enums\StoreDocumentStatus;
+use Laravel\Ai\Responses\Data\StoreDocument;
+use Laravel\Ai\Stores;
+
+Stores::fake()->withDocuments('store_id', [
+    'file_id',
+    new StoreDocument('document_id', status: StoreDocumentStatus::Pending),
+]);
+
+$documents = Stores::get('store_id')->documents();
 ```
 
 <a name="events"></a>
