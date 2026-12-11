@@ -700,6 +700,31 @@ public function handle(Request $request): array
 }
 ```
 
+<a name="embedded-resource-responses"></a>
+#### Embedded Resource Responses
+
+Tools and prompts may embed a resource's contents directly in their response using the `embeddedResource` method. The URI, MIME type, annotations, and contents are taken from the resource's `handle` method, so the AI client receives the same contents it would receive from reading the resource, without making a separate request:
+
+```php
+return Response::embeddedResource(WeatherGuidelinesResource::class);
+```
+
+When embedding a [resource template](#resource-templates), pass the template's variables as the second argument. You may also override the resource's annotations using the `annotations` argument:
+
+```php
+return Response::embeddedResource(UserFileResource::class, ['userId' => 42, 'fileId' => 'notes.md']);
+
+return Response::embeddedResource(WeatherGuidelinesResource::class, annotations: ['priority' => 0.9]);
+```
+
+To embed text or blob content that does not belong to a resource class, chain the `asResource` method onto a `text` or `blob` response, providing the URI and an optional MIME type:
+
+```php
+return Response::text($report)->asResource('file:///reports/weather.md', 'text/markdown');
+
+return Response::blob($radar)->asResource('file:///images/radar.png', 'image/png');
+```
+
 <a name="structured-responses"></a>
 #### Structured Responses
 
@@ -1708,6 +1733,36 @@ class ReleaseChecklist extends Skill
 
 Only `SKILL.md` appears in `resources/list`, while all supporting files in the directory are readable through `resources/read`. Dotfiles and symbolic links are skipped, and each skill is limited to 512 files and 16 MiB.
 
+If your skills are not stored on disk, such as skills stored in your database, you may define them from their contents using the `Skill::make` method. The `SKILL.md` frontmatter is generated from the given name and description, and the keys of the `files` array are the paths of supporting files within the skill. Since the `$skills` property is read after your server's `boot` method runs, you may build the list for each request:
+
+```php
+use App\Models\SkillRecord;
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Skill;
+
+class ProjectServer extends Server
+{
+    /**
+     * Bootstrap the server.
+     */
+    protected function boot(): void
+    {
+        $this->skills = SkillRecord::all()
+            ->map(fn (SkillRecord $record) => Skill::make(
+                name: $record->name,
+                description: $record->description,
+                instructions: $record->instructions,
+                files: [
+                    'references/checklist.md' => $record->checklist,
+                ],
+            ))
+            ->all();
+    }
+}
+```
+
+Skills defined using `Skill::make` are served at `skill://{name}/SKILL.md` and follow the same naming rules and limits as skill directories.
+
 <a name="metadata"></a>
 ## Metadata
 
@@ -1837,6 +1892,20 @@ public function handle(Request $request): Response
 ```
 
 Capability objects declared as arrays (including empty objects such as `['sampling' => ['tools' => []]]`) evaluate to `true`. Boolean capability flags are returned as declared, so `['roots' => ['listChanged' => true]]` returns `true` for `roots.listChanged` while `['sampling' => ['enabled' => false]]` returns `false` for `sampling.enabled`.
+
+Since extension identifiers such as `io.modelcontextprotocol/ui` contain dots, you should use the `clientSupportsExtension` method to determine if the client declared an extension. This method accepts a `Laravel\Mcp\Enums\Extension` case or an extension identifier string:
+
+```php
+use Laravel\Mcp\Enums\Extension;
+
+if ($request->clientSupportsExtension(Extension::Ui)) {
+    // ...
+}
+
+if ($request->clientSupportsExtension('io.modelcontextprotocol/tasks')) {
+    // ...
+}
+```
 
 <a name="authentication"></a>
 ## Authentication
