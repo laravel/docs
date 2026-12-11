@@ -343,7 +343,7 @@ If you would like to use a custom `Collection` object when interacting with a gi
 
 namespace App\Models;
 
-use App\Support\UserCollection;
+use App\Collections\UserCollection;
 use Illuminate\Database\Eloquent\Attributes\CollectedBy;
 use Illuminate\Database\Eloquent\Model;
 
@@ -361,7 +361,7 @@ Alternatively, you may define a `newCollection` method on your model:
 
 namespace App\Models;
 
-use App\Support\UserCollection;
+use App\Collections\UserCollection;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -384,6 +384,15 @@ class User extends Model
         return $collection;
     }
 }
+```
+
+<a name="generating-custom-collections"></a>
+#### Generating Custom Collections
+
+To generate a new custom collection, you may use the `make:collection` Artisan command, which will place the generated collection in your application's `app/Collections` directory. When you provide the `--model` option, the collection will extend `Illuminate\Database\Eloquent\Collection` and the command will add the `CollectedBy` attribute to the given model for you:
+
+```shell
+php artisan make:collection UserCollection --model=User
 ```
 
 Once you have defined a `newCollection` method or added the `CollectedBy` attribute to your model, you will receive an instance of your custom collection anytime Eloquent would normally return an `Illuminate\Database\Eloquent\Collection` instance.

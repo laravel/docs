@@ -86,6 +86,17 @@ $translated = $collection->toLocale('es');
 // ['primero', 'segundo'];
 ```
 
+<a name="custom-collection-classes"></a>
+#### Custom Collection Classes
+
+If you would rather group your methods in a dedicated class, you may use the `make:collection` Artisan command to generate a class that extends `Illuminate\Support\Collection`. The generated class will be placed in your application's `app/Collections` directory:
+
+```shell
+php artisan make:collection TagCollection
+```
+
+If the collection should be used by an Eloquent model, take a look at the [custom Eloquent collections](/docs/{{version}}/eloquent-collections#custom-collections) documentation.
+
 <a name="available-methods"></a>
 ## Available Methods
 
