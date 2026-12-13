@@ -2003,7 +2003,9 @@ const { channel } = useEcho(`chat.${roomId}`, ['update'], (e) => {
     console.log('Chat event received:', e);
 });
 
-channel().whisper('typing', { name: user.name });
+const handleTyping = () => {
+    channel()?.whisper('typing', { name: user.name });
+};
 ```
 
 ```vue tab=Vue
@@ -2040,15 +2042,18 @@ Echo.private(`chat.${roomId}`)
 ```
 
 ```js tab=React
+import { useEffect } from "react";
 import { useEcho } from "@laravel/echo-react";
 
 const { channel } = useEcho(`chat.${roomId}`, ['update'], (e) => {
     console.log('Chat event received:', e);
 });
 
-channel().listenForWhisper('typing', (e) => {
-    console.log(e.name);
-});
+useEffect(() => {
+    channel()?.listenForWhisper('typing', (e) => {
+        console.log(e.name);
+    });
+}, [roomId]);
 ```
 
 ```vue tab=Vue
@@ -2094,13 +2099,16 @@ Echo.private(`App.Models.User.${userId}`)
 ```
 
 ```js tab=React
+import { useEffect } from "react";
 import { useEchoModel } from "@laravel/echo-react";
 
 const { channel } = useEchoModel('App.Models.User', userId);
 
-channel().notification((notification) => {
-    console.log(notification.type);
-});
+useEffect(() => {
+    channel()?.notification((notification) => {
+        console.log(notification.type);
+    });
+}, [userId]);
 ```
 
 ```vue tab=Vue
