@@ -14,6 +14,7 @@
     - [Authorizing Form Requests](#authorizing-form-requests)
     - [Customizing the Error Messages](#customizing-the-error-messages)
     - [Preparing Input for Validation](#preparing-input-for-validation)
+    - [Retrieving Models From Input](#retrieving-models-from-input)
 - [Manually Creating Validators](#manually-creating-validators)
     - [Automatic Redirection](#automatic-redirection)
     - [Named Error Bags](#named-error-bags)
@@ -664,6 +665,46 @@ protected function passedValidation(): void
 {
     $this->replace(['name' => 'Taylor']);
 }
+```
+
+<a name="retrieving-models-from-input"></a>
+### Retrieving Models From Input
+
+Form requests often receive the primary key of a model, such as a `category_id` or a list of `tag_ids`. Instead of querying for these models yourself, you may use the `model`, `modelOrFail`, and `models` methods:
+
+```php
+use App\Models\Category;
+use App\Models\Tag;
+
+$category = $request->model('category_id', Category::class);
+
+$category = $request->modelOrFail('category_id', Category::class);
+
+$tags = $request->models('tag_ids', Tag::class);
+```
+
+The `model` method returns `null` if the input is empty, is an array, or does not match a record, while the `modelOrFail` method throws an `Illuminate\Database\Eloquent\ModelNotFoundException`. The `models` method expects an array of identifiers and returns an Eloquent collection.
+
+If you do not pass a model class, Laravel will guess it from the input key by removing the `_id` or `_ids` suffix and converting the remainder to its singular, "studly" cased form. For example, the `tag_ids` key will resolve to `App\Models\Tag`, or `App\Tag` if that class does not exist:
+
+```php
+$category = $request->model('category_id');
+
+$tags = $request->models('tag_ids');
+```
+
+You may also pass a closure to constrain the query. The closure receives an Eloquent query builder instance and may be given in place of the model class or after it:
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+
+$category = $request->modelOrFail('category_id', function (Builder $query) {
+    $query->where('is_active', true);
+});
+
+$tags = $request->models('tag_ids', Tag::class, function (Builder $query) {
+    $query->whereNull('archived_at');
+});
 ```
 
 <a name="manually-creating-validators"></a>
