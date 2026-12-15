@@ -673,7 +673,7 @@ Sometimes you may have several attributes that should only be included in the re
 /**
  * Transform the resource into an array.
  *
- * @return array<string, mixed>
+ * @return array<int|string, mixed>
  */
 public function toArray(Request $request): array
 {
@@ -694,7 +694,7 @@ public function toArray(Request $request): array
 Again, if the given condition is `false`, these attributes will be removed from the resource response before it is sent to the client.
 
 > [!WARNING]
-> The `mergeWhen` method should not be used within arrays that mix string and numeric keys. Furthermore, it should not be used within arrays with numeric keys that are not ordered sequentially.
+> PHP assigns a temporary integer key to each unkeyed `mergeWhen` result in the array returned by `toArray`. When Laravel resolves the resource, it replaces each of these entries with the corresponding attributes or removes it. Apart from these temporary keys, the array should not mix string and numeric keys. If you use numeric keys, they should be ordered sequentially.
 
 <a name="conditional-relationships"></a>
 ### Conditional Relationships
