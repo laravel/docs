@@ -1135,7 +1135,7 @@ ProcessPodcast::dispatch($podcast)->withoutDelay();
 ```
 
 > [!WARNING]
-> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+> The Amazon SQS queue service has a maximum delay time of 15 minutes. However, jobs released back onto an SQS queue, including retries with a backoff, may be delayed for up to 12 hours.
 
 <a name="synchronous-dispatching"></a>
 ### Synchronous Dispatching

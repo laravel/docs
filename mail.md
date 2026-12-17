@@ -1028,6 +1028,9 @@ Mail::to($request->user())
     ->later(now()->plus(minutes: 10), new OrderShipped($order));
 ```
 
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+
 <a name="pushing-to-specific-queues"></a>
 #### Pushing to Specific Queues
 
