@@ -115,7 +115,7 @@ Some search engines may occasionally be unavailable or slow to respond, causing 
 ],
 ```
 
-These options will not override any values defined by a custom job class you have registered with Scout.
+If you have registered custom job classes using the `Scout::makeSearchableUsing` or `Scout::removeFromSearchUsing` methods, any `tries`, `backoff`, or `maxExceptions` values defined by those classes will take precedence over these options.
 
 <a name="unique-jobs"></a>
 #### Unique Jobs
