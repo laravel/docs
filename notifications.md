@@ -210,6 +210,9 @@ public function withDelay(object $notifiable): array
 }
 ```
 
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+
 <a name="customizing-the-notification-queue-connection"></a>
 #### Customizing the Notification Queue Connection
 

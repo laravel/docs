@@ -3002,6 +3002,9 @@ class ProcessPodcast implements ShouldQueue
 }
 ```
 
+> [!NOTE]
+> When using Amazon SQS, a job's backoff may be up to 12 hours.
+
 <a name="cleaning-up-after-failed-jobs"></a>
 ### Cleaning Up After Failed Jobs
 
