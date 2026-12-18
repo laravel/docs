@@ -2114,8 +2114,26 @@ Cached prefixes are retained for five minutes by default. Anthropic may retain t
 
 Alternatively, Anthropic's automatic caching may be enabled via a top-level `cache_control` [provider option](#provider-options). This places a single breakpoint after the last block of the request, so the breakpoint advances as the conversation grows and each turn reads the previous turns from the cache. Both mechanisms may be combined.
 
+The `CacheMessages` attribute is the attribute equivalent of automatic caching. It places a breakpoint after the last message, so the breakpoint advances as the conversation grows, and it accepts an optional `'1h'` TTL. It is supported by the `anthropic`, `bedrock`, and `openrouter` providers:
+
+```php
+use Laravel\Ai\Attributes\CacheMessages;
+use Laravel\Ai\Attributes\CacheToolDefinitions;
+
+#[CacheToolDefinitions]
+#[CacheMessages]
+class SalesCoach implements Agent
+{
+    use Promptable;
+
+    // ...
+}
+```
+
+If you also pass a top-level `cache_control` provider option, it takes precedence over the `CacheMessages` attribute.
+
 > [!WARNING]
-> Because providers build prompts in the order tools, instructions, and messages, caching instructions for an hour also requires caching tool definitions for an hour. Mixing the two throws an `InvalidArgumentException`.
+> Providers build prompts in the order tools, instructions, and messages, so a one-hour breakpoint may not follow a shorter-lived one. For example, `#[CacheToolDefinitions('1h')]` with `#[CacheInstructions('5m')]` is allowed, but `#[CacheInstructions('1h')]` with `#[CacheToolDefinitions('5m')]` throws an `InvalidArgumentException`. Likewise, a one-hour `CacheMessages` attribute or top-level `cache_control` option throws if your instructions or tool definitions are cached for less than an hour.
 
 <a name="human-tool-approval"></a>
 ## Human Tool Approval
