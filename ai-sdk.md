@@ -605,6 +605,16 @@ $response->userMessageId;
 $response->assistantMessageId;
 ```
 
+By default, the AI SDK generates a title for each new conversation by making an additional AI request. If you would like to disable AI-generated conversation titles, you may set the `ai.conversations.generate_title` configuration option to `false` in your application's `config/ai.php` configuration file:
+
+```php
+'conversations' => [
+    'generate_title' => false,
+],
+```
+
+When AI-generated conversation titles are disabled, a truncated version of the initial prompt will be used as the conversation's title instead.
+
 <a name="conversation-participants"></a>
 #### Conversation Participants
 
