@@ -102,21 +102,6 @@ Of course, if you customize the connection and queue that Scout jobs utilize, yo
 php artisan queue:work redis --queue=scout
 ```
 
-<a name="job-attempts-and-backoff"></a>
-#### Job Attempts and Backoff
-
-Some search engines may occasionally be unavailable or slow to respond, causing Scout's indexing jobs to fail. To give your search engine time to recover, you may configure the [maximum attempts](/docs/{{version}}/queues#max-attempts), [backoff](/docs/{{version}}/queues#dealing-with-failed-jobs), and [maximum exceptions](/docs/{{version}}/queues#max-exceptions) of the `MakeSearchable` and `RemoveFromSearch` jobs by adding a `jobs` option to your `config/scout.php` configuration file:
-
-```php
-'jobs' => [
-    'tries' => 3,
-    'backoff' => [1, 5, 10],
-    'max_exceptions' => 2,
-],
-```
-
-If you have registered custom job classes using the `Scout::makeSearchableUsing` or `Scout::removeFromSearchUsing` methods, any `tries`, `backoff`, or `maxExceptions` values defined by those classes will take precedence over these options.
-
 <a name="unique-jobs"></a>
 #### Unique Jobs
 
@@ -132,6 +117,21 @@ Scout::removeFromSearchUsing(RemoveFromSearchUniquely::class);
 ```
 
 These jobs use Laravel's [unique job locks](/docs/{{version}}/queues#unique-jobs) to avoid dispatching duplicate queued indexing operations for the same searchable model records while a matching job is already queued.
+
+<a name="job-attempts-and-backoff"></a>
+#### Job Attempts and Backoff
+
+Some search engines may occasionally be unavailable or slow to respond, causing Scout's indexing jobs to fail. To give your search engine time to recover, you may configure the [maximum attempts](/docs/{{version}}/queues#max-attempts), [backoff](/docs/{{version}}/queues#dealing-with-failed-jobs), and [maximum exceptions](/docs/{{version}}/queues#max-exceptions) of the `MakeSearchable` and `RemoveFromSearch` jobs by adding a `jobs` option to your `config/scout.php` configuration file:
+
+```php
+'jobs' => [
+    'tries' => 3,
+    'backoff' => [1, 5, 10],
+    'max_exceptions' => 2,
+],
+```
+
+If you have registered custom job classes using the `Scout::makeSearchableUsing` or `Scout::removeFromSearchUsing` methods, any `tries`, `backoff`, or `maxExceptions` values defined by those classes will take precedence over these options.
 
 <a name="driver-prerequisites"></a>
 ## Driver Prerequisites
