@@ -1601,6 +1601,15 @@ DB::table('users')
     ->get();
 ```
 
+When using PostgreSQL, you may use the `lockForNoKeyUpdate` method to acquire a weaker "for no key update" lock. This lock still prevents the selected records from being modified, but it does not block inserts into other tables whose foreign keys reference those records. On other databases, this method behaves the same as `lockForUpdate`:
+
+```php
+DB::table('users')
+    ->where('votes', '>', 100)
+    ->lockForNoKeyUpdate()
+    ->get();
+```
+
 While not obligatory, it is recommended to wrap pessimistic locks within a [transaction](/docs/{{version}}/database#database-transactions). This ensures that the data retrieved remains unaltered in the database until the entire operation completes. In case of a failure, the transaction will roll back any changes and release the locks automatically:
 
 ```php
