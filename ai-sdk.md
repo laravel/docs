@@ -2502,6 +2502,7 @@ use Laravel\Ai\Transcription;
 $transcript = Transcription::fromPath('/home/laravel/audio.mp3')->generate();
 $transcript = Transcription::fromStorage('audio.mp3')->generate();
 $transcript = Transcription::fromUpload($request->file('audio'))->generate();
+$transcript = Transcription::fromUrl('https://example.com/audio.mp3')->generate();
 
 return (string) $transcript;
 ```
@@ -2526,6 +2527,8 @@ Transcription::fromStorage('audio.mp3')
         // ...
     });
 ```
+
+Audio referenced by URL may also be queued. Only the URL is placed on the queue, and the audio is downloaded when the job runs.
 
 <a name="text-summarization"></a>
 ## Text Summarization
