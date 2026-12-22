@@ -214,6 +214,9 @@ If your placeholder contains all capital letters, or only has its first letter c
 'goodbye' => 'Goodbye, :Name', // Goodbye, Dayle
 ```
 
+> [!WARNING]
+> The `__` function does not escape the translation string or its replacement values. When displaying a translation string in a Blade template, you should use the `{{ }}` echo syntax so that the output is escaped. The `@lang` and `@choice` Blade directives display the translation string without escaping it, like the `{!! !!}` syntax, so you should escape any user supplied replacement values yourself: `@lang('messages.welcome', ['name' => e($user->name)])`.
+
 <a name="object-replacement-formatting"></a>
 #### Object Replacement Formatting
 
