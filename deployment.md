@@ -6,6 +6,7 @@
     - [Nginx](#nginx)
     - [FrankenPHP](#frankenphp)
     - [Directory Permissions](#directory-permissions)
+- [Building Frontend Assets](#building-frontend-assets)
 - [Optimization](#optimization)
     - [Caching Configuration](#optimizing-configuration-loading)
     - [Caching Events](#caching-events)
@@ -113,6 +114,30 @@ To take advantage of more powerful features supported by FrankenPHP, such as its
 ### Directory Permissions
 
 Laravel will need to write to the `bootstrap/cache` and `storage` directories, so you should ensure the web server process owner has permission to write to these directories.
+
+<a name="building-frontend-assets"></a>
+### Building Frontend Assets
+
+If your application uses Vite to bundle its frontend assets, you should build these assets before deploying your application to production.
+
+You may build your assets by running the following command:
+
+```shell
+npm run build
+```
+
+This command generates optimized, production-ready assets in the public/build directory.
+
+> [!WARNING]
+> Laravel uses the `public/hot` file (by default) to determine whether the Vite development server is running. If this file exists, Laravel will attempt to load frontend assets from the development server instead of using the compiled production assets.
+
+Before deploying your application to production, ensure that the `public/hot` file does not exist. If it is present, remove it:
+
+```shell
+rm -f public/hot
+```
+
+This file is normally removed automatically when the Vite development server shuts down. However, it may remain if the process terminates unexpectedly or if the file is accidentally included in the deployment.
 
 <a name="optimization"></a>
 ## Optimization
