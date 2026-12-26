@@ -374,22 +374,22 @@ Fortify automatically registers the following authentication routes based on the
 
 | Route                              | Method | Description                         |
 | ---------------------------------- | ------ | ----------------------------------- |
-| `/login`                           | `GET`    | Display login form                  |
-| `/login`                           | `POST`   | Authenticate user                   |
-| `/logout`                          | `POST`   | Log user out                        |
-| `/register`                        | `GET`    | Display registration form           |
-| `/register`                        | `POST`   | Create new user                     |
-| `/forgot-password`                 | `GET`    | Display password reset request form |
-| `/forgot-password`                 | `POST`   | Send password reset link            |
-| `/reset-password/{token}`          | `GET`    | Display password reset form         |
-| `/reset-password`                  | `POST`   | Update password                     |
-| `/email/verify`                    | `GET`    | Display email verification notice   |
-| `/email/verify/{id}/{hash}`        | `GET`    | Verify email address                |
-| `/email/verification-notification` | `POST`   | Resend verification email           |
-| `/user/confirm-password`           | `GET`    | Display password confirmation form  |
-| `/user/confirm-password`           | `POST`   | Confirm password                    |
-| `/two-factor-challenge`            | `GET`    | Display 2FA challenge form          |
-| `/two-factor-challenge`            | `POST`   | Verify 2FA code                     |
+| `/login`                           | `GET`  | Display login form                  |
+| `/login`                           | `POST` | Authenticate user                   |
+| `/logout`                          | `POST` | Log user out                        |
+| `/register`                        | `GET`  | Display registration form           |
+| `/register`                        | `POST` | Create new user                     |
+| `/forgot-password`                 | `GET`  | Display password reset request form |
+| `/forgot-password`                 | `POST` | Send password reset link            |
+| `/reset-password/{token}`          | `GET`  | Display password reset form         |
+| `/reset-password`                  | `POST` | Update password                     |
+| `/email/verify`                    | `GET`  | Display email verification notice   |
+| `/email/verify/{id}/{hash}`        | `GET`  | Verify email address                |
+| `/email/verification-notification` | `POST` | Resend verification email           |
+| `/user/confirm-password`           | `GET`  | Display password confirmation form  |
+| `/user/confirm-password`           | `POST` | Confirm password                    |
+| `/two-factor-challenge`            | `GET`  | Display 2FA challenge form          |
+| `/two-factor-challenge`            | `POST` | Verify 2FA code                     |
 
 </div>
 
@@ -428,11 +428,11 @@ When a user registers or resets their password, Fortify invokes action classes l
 
 <div class="overflow-auto">
 
-| File                          | Description                           |
-| ----------------------------- | ------------------------------------- |
-| `CreateNewUser.php`           | Validates and creates new users       |
-| `ResetUserPassword.php`       | Validates and updates user passwords  |
-| `PasswordValidationRules.php` | Defines password validation rules     |
+| File                          | Description                          |
+| ----------------------------- | ------------------------------------ |
+| `CreateNewUser.php`           | Validates and creates new users      |
+| `ResetUserPassword.php`       | Validates and updates user passwords |
+| `PasswordValidationRules.php` | Defines password validation rules    |
 
 </div>
 
