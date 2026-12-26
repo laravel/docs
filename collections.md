@@ -129,6 +129,8 @@ For the majority of the remaining collection documentation, we'll discuss each m
 [diffAssoc](#method-diffassoc)
 [diffAssocUsing](#method-diffassocusing)
 [diffKeys](#method-diffkeys)
+[diffKeysUsing](#method-diffkeysusing)
+[diffUsing](#method-diffusing)
 [doesntContain](#method-doesntcontain)
 [doesntContainStrict](#method-doesntcontainstrict)
 [dot](#method-dot)
@@ -729,6 +731,25 @@ $diff->all();
 > [!NOTE]
 > This method's behavior is modified when using [Eloquent Collections](/docs/{{version}}/eloquent-collections#method-diff).
 
+<a name="method-diffusing"></a>
+#### `diffUsing()` {.collection-method}
+
+Unlike `diff`, `diffUsing` compares the values using a user supplied callback function. This method will return the values in the original collection that are not present in the given collection, as determined by the callback:
+
+```php
+$collection = collect([1, 2, 3, 4, 5]);
+
+$diff = $collection->diffUsing([2, 4, 6, 8], function ($a, $b) {
+    return $a <=> $b;
+});
+
+$diff->all();
+
+// [1, 3, 5]
+```
+
+The callback must be a comparison function that returns an integer less than, equal to, or greater than zero. This allows comparisons that `diff` cannot perform, such as a case-insensitive comparison using `strcasecmp`. For more information, refer to the PHP documentation on [array_udiff](https://www.php.net/manual/en/function.array-udiff.php), which is the PHP function that the `diffUsing` method utilizes internally.
+
 <a name="method-diffassoc"></a>
 #### `diffAssoc()` {.collection-method}
 
@@ -803,6 +824,29 @@ $diff->all();
 
 // ['one' => 10, 'three' => 30, 'five' => 50]
 ```
+
+<a name="method-diffkeysusing"></a>
+#### `diffKeysUsing()` {.collection-method}
+
+Unlike `diffKeys`, `diffKeysUsing` compares the keys using a user supplied callback function. This method will return the key / value pairs in the original collection whose keys are not present in the given collection, as determined by the callback:
+
+```php
+$collection = collect([
+    'id' => 1,
+    'first_word' => 'Hello',
+]);
+
+$diff = $collection->diffKeysUsing([
+    'ID' => 123,
+    'foo_bar' => 'Hello',
+], 'strcasecmp');
+
+$diff->all();
+
+// ['first_word' => 'Hello']
+```
+
+The callback must be a comparison function that returns an integer less than, equal to, or greater than zero. For more information, refer to the PHP documentation on [array_diff_ukey](https://www.php.net/manual/en/function.array-diff-ukey.php), which is the PHP function that the `diffKeysUsing` method utilizes internally.
 
 <a name="method-doesntcontain"></a>
 #### `doesntContain()` {.collection-method}
@@ -4237,6 +4281,8 @@ Almost all methods available on the `Collection` class are also available on the
 [diffAssoc](#method-diffassoc)
 [diffAssocUsing](#method-diffassocusing)
 [diffKeys](#method-diffkeys)
+[diffKeysUsing](#method-diffkeysusing)
+[diffUsing](#method-diffusing)
 [doesntContain](#method-doesntcontain)
 [dump](#method-dump)
 [duplicates](#method-duplicates)
