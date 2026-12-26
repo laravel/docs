@@ -785,7 +785,7 @@ To execute code on every cache operation, you may listen for various [events](/d
 <div class="overflow-auto">
 
 | Event Name                                      |
-|-------------------------------------------------|
+| ----------------------------------------------- |
 | `Illuminate\Cache\Events\CacheFlushed`          |
 | `Illuminate\Cache\Events\CacheFlushing`         |
 | `Illuminate\Cache\Events\CacheFlushFailed`      |

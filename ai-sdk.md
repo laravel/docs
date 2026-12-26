@@ -306,16 +306,16 @@ The AI SDK supports a variety of providers across its features. The following ta
 
 <div class="overflow-auto">
 
-| Feature | Providers |
-|---|---|
-| Text | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
-| Images | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
-| TTS | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter |
-| STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
-| Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud |
-| Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
-| Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter, Laravel Cloud |
-| Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
+| Feature        | Providers                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Text           | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
+| Images         | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter                                                                                       |
+| TTS            | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter                                                                                       |
+| STT            | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter                                                              |
+| Embeddings     | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud                 |
+| Reranking      | Cohere, Jina, VoyageAI, Bedrock, OpenRouter                                                                                           |
+| Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter, Laravel Cloud                                                                |
+| Files          | OpenAI, Anthropic, Gemini, Azure, OpenRouter                                                                                          |
 
 </div>
 
@@ -3291,13 +3291,13 @@ The remaining capabilities return a usage object containing the counts specific 
 
 <div class="overflow-auto">
 
-| Capability | Usage object | Adds |
-|---|---|---|
-| Text, classification | `TextUsage` | Cache read, cache write, and reasoning tokens |
-| Images | `ImageUsage` | `imageInputTokens` and `imageOutputTokens` |
-| Transcription | `TranscriptionUsage` | `audioSeconds`, the duration of the transcribed audio |
-| Reranking | `RerankingUsage` | `searchUnits`, which some providers bill instead of tokens |
-| Audio, embeddings | `Usage` | |
+| Capability           | Usage object         | Adds                                                       |
+| -------------------- | -------------------- | ---------------------------------------------------------- |
+| Text, classification | `TextUsage`          | Cache read, cache write, and reasoning tokens              |
+| Images               | `ImageUsage`         | `imageInputTokens` and `imageOutputTokens`                 |
+| Transcription        | `TranscriptionUsage` | `audioSeconds`, the duration of the transcribed audio      |
+| Reranking            | `RerankingUsage`     | `searchUnits`, which some providers bill instead of tokens |
+| Audio, embeddings    | `Usage`              |                                                            |
 
 </div>
 
