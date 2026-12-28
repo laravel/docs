@@ -167,7 +167,7 @@ When capturing multiple segments, the captured segments will be injected into th
 <a name="route-model-binding"></a>
 ## Route Model Binding
 
-If a wildcard segment of your page template's filename corresponds one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page:
+If a wildcard segment of your page template's filename corresponds to one of your application's Eloquent models, Folio will automatically take advantage of Laravel's route model binding capabilities and attempt to inject the resolved model instance into your page:
 
 ```shell
 php artisan folio:page "users/[User]"
