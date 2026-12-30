@@ -492,6 +492,30 @@ class NewApi
 }
 ```
 
+If your feature is defined using a closure, you may register a `before` callback using the `Feature` facade's `before` method. Like the `before` method of a class-based feature, the callback is run in-memory before retrieving the stored value, and any non-`null` value it returns will be used in place of the feature's stored value. Typically, `before` callbacks should be registered in a service provider alongside the feature's definition:
+
+```php
+use App\Models\User;
+use Illuminate\Support\Facades\Config;
+use Laravel\Pennant\Feature;
+
+/**
+ * Bootstrap any application services.
+ */
+public function boot(): void
+{
+    Feature::define('new-api', function (User $user) {
+        // ...
+    });
+
+    Feature::before('new-api', function (User $user) {
+        if (Config::get('features.new-api.disabled')) {
+            return $user->isInternalTeamMember();
+        }
+    });
+}
+```
+
 <a name="in-memory-cache"></a>
 ### In-Memory Cache
 
