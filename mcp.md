@@ -2051,12 +2051,13 @@ For example, a chat application may connect to GitHub's MCP server using each us
 <a name="client-connecting"></a>
 ### Connecting to Servers
 
-You may connect to an HTTP-accessible MCP server using the `Client::web` method, passing the server's URL:
+You may connect to an HTTP-accessible MCP server using the `Client::web` method, passing the server's URL. GitHub requires a [bearer token](#client-bearer-tokens):
 
 ```php
 use Laravel\Mcp\Client;
 
-$client = Client::web('https://api.githubcopilot.com/mcp/');
+$client = Client::web('https://api.githubcopilot.com/mcp/')
+    ->withToken(config('services.github_mcp.token'));
 ```
 
 To connect to a local MCP server that runs as a command, use the `Client::local` method, providing the command and any arguments needed to start the server:
@@ -2080,10 +2081,18 @@ if ($client->connected()) {
 $client->disconnect();
 ```
 
+For a server that allows tool discovery without authentication, such as [Bitpont's public MCP server](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/), you may call `tools` directly:
+
+```php
+$tools = Client::web('https://www.bitpont.com/api/v1/mcp')->tools();
+```
+
 You may customize the request timeout using the `withTimeout` method:
 
 ```php
-$client = Client::web('https://api.githubcopilot.com/mcp/')->withTimeout(30);
+$client = Client::web('https://api.githubcopilot.com/mcp/')
+    ->withToken(config('services.github_mcp.token'))
+    ->withTimeout(30);
 ```
 
 <a name="named-clients"></a>
@@ -2095,7 +2104,8 @@ Instead of constructing a client each time you need it, you may optionally regis
 use Laravel\Mcp\Client;
 use Laravel\Mcp\Facades\Mcp;
 
-Mcp::registerClient('github', fn () => Client::web('https://api.githubcopilot.com/mcp/'));
+Mcp::registerClient('github', fn () => Client::web('https://api.githubcopilot.com/mcp/')
+    ->withToken(config('services.github_mcp.token')));
 ```
 
 Once registered, you may resolve the client anywhere in your application by name:
