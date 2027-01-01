@@ -1973,6 +1973,25 @@ If your application is already using Laravel Passport, Laravel MCP should work s
 
 Laravel MCP, via the `Mcp::oauthRoutes` method discussed above, adds, advertises, and uses a single `mcp:use` scope.
 
+<a name="requiring-the-mcp-scope"></a>
+#### Requiring the MCP Scope
+
+By default, Laravel MCP does not verify that incoming access tokens have been granted the `mcp:use` scope. If you are using Passport and would like to require this scope, you may assign Passport's `CheckToken` middleware to your `Mcp::web` route:
+
+```php
+use App\Mcp\Servers\WeatherExample;
+use Laravel\Mcp\Facades\Mcp;
+use Laravel\Passport\Http\Middleware\CheckToken;
+
+Mcp::web('/mcp/weather', WeatherExample::class)
+    ->middleware(['auth:api', CheckToken::using('mcp:use')]);
+```
+
+Requests made using a token that has not been granted the `mcp:use` scope will receive a `403` response. Therefore, users that authorized an MCP client without this scope will need to authorize the client again.
+
+> [!WARNING]
+> Access tokens issued to MCP clients are not limited to your MCP server. These tokens are also accepted by any other routes in your application that use the `auth:api` middleware. If your application offers an API, you should protect its routes by [checking scopes](/docs/{{version}}/passport#checking-scopes).
+
 #### Passport vs. Sanctum
 
 OAuth2.1 is the documented authentication mechanism in the Model Context Protocol specification, and is the most widely supported among MCP clients. For that reason, we recommend using Passport when possible.
